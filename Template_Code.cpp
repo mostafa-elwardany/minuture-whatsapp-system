@@ -202,6 +202,7 @@ class GroupChat : public Chat {
 private:
     vector<string> admins;
     string description;
+    vector<string> joinRequests;
 
 public:
     GroupChat(vector<string> users, string name, string creator) {
@@ -233,34 +234,75 @@ public:
 
     void addAdmin(string newAdmin) {
         // TODO: Implement add admin
+        admins.push_back(newAdmin);
 
     }
 
     bool removeParticipant(const string& admin, const string& userToRemove) {
         // TODO: Implement remove participant
+        if(!isAdmin(admin) ){ return false;}
+        for(int i = 0; i < participants.size(); i++)
+            {
+                if(participants[i] == userToRemove)
+                    {
+                        participants[i] = participants.back();
+                        participants.pop_back();
+                        return true;
+
+                    }
+            }
         return false;
     }
 
     bool isAdmin(string username) const {
         // TODO: Implement admin check
+        for (int i = 0 ; i < admins.size(); i++)
+            {
+                if (admins[i] == username){return true;}
+            }
         return false;
     }
 
     bool isParticipant(string username) const {
         // TODO: Implement participant check
+        for(int i = 0 ; i < participants.size(); i++)
+            {
+                if (participants[i] == username){return true;}
+            }
         return false;
     }
 
     void setDescription(string desc) {
         // TODO: Implement set description
+        description = desc;
     }
 
     void displayChat() const override {
         // TODO: Implement group chat display
+        cout << "Admins: \n";
+        for(int i = 0; i < admins.size(); i++)
+            {
+                cout << admins[i] << endl;
+            }
+        cout << "Participants: \n";
+        for(int i = 0; i < participants.size(); i++)
+            {
+                cout << participants[i] << endl;
+            }
+        cout << "Messages: \n";
+        for (int i = 0; i < messages.size(); i++)
+            {
+                messages[i].display();
+            }
     }
 
     void sendJoinRequest(const string& username) {
         // TODO: Implement join request
+        if (!isParticipant(username))
+            {
+                joinRequests.push_back(username);
+                cout << username << " has requested to join the group." << endl;
+            }
     }
 };
 
