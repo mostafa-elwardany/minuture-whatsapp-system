@@ -134,7 +134,10 @@ public:
     }
 
     void display() const {
-        // TODO: Implement message display
+        if(replyTo != nullptr) {
+            cout << "Replying to: " << replyTo->getSender() << ":" << replyTo->getContent() << endl;
+        }
+        cout << "[" << timestamp << "] " << sender << ": " << content << " (" << status << ")" << endl;
     }
 
     void addEmoji(string emojiCode){
@@ -142,6 +145,26 @@ public:
         if(emojiCode.empty() || emojiCode.length() < 2){//to check if the emoji code is valid
             return;
         }
+        string replacement = "";
+        if(emojiCode == ":)") {
+            replacement = "😊";
+        } else if(emojiCode == ":(") {
+            replacement = "😢";
+        } else if(emojiCode == ":D") {
+            replacement = "😄";
+        } else if(emojiCode == "<3") {
+            replacement = "❤️";
+        } else if(emojiCode == ":thumbsup:") {
+            replacement = "👍";
+        } else {
+            return; // Invalid emoji code
+        }
+        int index = content.find(emojiCode);
+        while(index != string::npos) {
+            content.replace(index, emojiCode.length(), replacement);
+            index = content.find(emojiCode, index + replacement.length());
+        }
+        return;
     }
 };
 
