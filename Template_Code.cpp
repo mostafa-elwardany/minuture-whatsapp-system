@@ -149,7 +149,7 @@ public:
         if(emojiCode == ":)") {
             replacement = "😊";
         } else if(emojiCode == ":(") {
-            replacement = "😢";
+            replacement = "☹️";
         } else if(emojiCode == ":D") {
             replacement = "😄";
         } else if(emojiCode == "<3") {
