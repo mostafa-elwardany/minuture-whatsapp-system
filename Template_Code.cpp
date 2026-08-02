@@ -198,16 +198,45 @@ private:
     string user2;
 
 public:
-    PrivateChat(string u1, string u2) {
-        // TODO: Implement constructor
+    PrivateChat(string u1, string u2)
+    {
+        user1 = u1;
+        user2 = u2;
+
+        participants.push_back(user1);
+        participants.push_back(user2);
+
+        chatName = "Chat between " + user1 + " and " + user2;
     }
 
-    void displayChat() const override {
-        // TODO: Implement private chat display
+    void displayChat() const override
+    {
+        cout << "\n=========================================\n";
+        cout << chatName << endl;
+        cout << "Participants: " << user1 << " , " << user2 << endl;
+        cout << "=========================================\n";
+
+        if (messages.empty())
+        {
+            cout << "No messages yet.\n";
+        }
+        else
+        {
+            for (const auto& msg : messages)
+            {
+                msg.display();
+            }
+        }
+
+        cout << "=========================================\n";
     }
 
-    void showTypingIndicator(const string& username) const {
-        // TODO: Implement typing indicator
+    void showTypingIndicator(const string& username) const
+    {
+        if (username == user1 || username == user2)
+        {
+            cout << username << " is typing..." << endl;
+        }
     }
 };
 
