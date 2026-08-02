@@ -16,53 +16,69 @@ private:
     string lastSeen;
 
 public:
+    // 1. Default constructor
     User() {
-        // TODO: Implement default constructor
+        username = "";
+        password = "";
+        phoneNumber = "";
+        status = "Offline";          // قيمة افتراضية منطقية
+        updateLastSeen();            // يضع الوقت الحالي
     }
 
+    // 2. Parameterized constructor
     User(string uname, string pwd, string phone) {
-        // TODO: Implement parameterized constructor
+        username = uname;
+        password = pwd;
+        phoneNumber = phone;
+        status = "Online";           // عند إنشاء الحساب يكون أونلاين
+        updateLastSeen();            // يضع الوقت الحالي
     }
 
+    // Getters
     string getUsername() const {
-        // TODO: Implement getter
-        return "";
+        return username;
     }
 
     string getPhoneNumber() const {
-        // TODO: Implement getter
-        return "";
+        return phoneNumber;
     }
 
     string getStatus() const {
-        // TODO: Implement getter
-        return "";
+        return status;
     }
 
     string getLastSeen() const {
-        // TODO: Implement getter
-        return "";
+        return lastSeen;
     }
 
+    // Setters
     void setStatus(string newStatus) {
-        // TODO: Implement setter
+        status = newStatus;
     }
 
     void setPhoneNumber(string phone) {
-        // TODO: Implement setter
+        phoneNumber = phone;
     }
 
+    // تحديث آخر ظهور باستخدام <ctime>
     void updateLastSeen() {
-        // TODO: Implement last seen update
+        time_t now = time(0);
+        char* dt = ctime(&now);
+        lastSeen = string(dt);
+        // إزالة الـ newline اللي بيضيفه ctime
+        if (!lastSeen.empty() && lastSeen.back() == '\n') {
+            lastSeen.pop_back();
+        }
     }
 
+    // التحقق من كلمة المرور
     bool checkPassword(string pwd) const {
-        // TODO: Implement password check
-        return false;
+        return password == pwd;
     }
 
+    // تغيير كلمة المرور
     void changePassword(string newPwd) {
-        // TODO: Implement password change
+        password = newPwd;
     }
 };
 
