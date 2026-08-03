@@ -97,56 +97,92 @@ private:
 
 public:
     Message() {
-        // TODO: Implement default constructor
+        sender = "";
+        content = "";
+        timestamp = "";
+        status = "";
+        replyTo = nullptr;
     }
 
     Message(string sndr, string cntnt) {
-        // TODO: Implement parameterized constructor
+        sender = sndr;
+
+        content = cntnt;
+
+        time_t now = time(0);
+
+        timestamp = ctime(&now);
+
+        status = "sent";
+
+        replyTo = nullptr;
     }
 
     string getContent() const {
-        // TODO: Implement getter
-        return "";
+        return content;
     }
 
     string getSender() const {
-        // TODO: Implement getter
-        return "";
+        return sender;
     }
 
     string getTimestamp() const {
-        // TODO: Implement getter
-        return "";
+        return timestamp;
     }
 
     string getStatus() const {
-        // TODO: Implement getter
-        return "";
+        return status;
     }
 
     Message* getReplyTo() const {
-        // TODO: Implement getter
-        return nullptr;
+        return replyTo;
     }
 
     void setStatus(string newStatus) {
-        // TODO: Implement setter
+        status = newStatus;
     }
 
     void setReplyTo(Message* msg) {
-        // TODO: Implement setter
+        replyTo = msg;
     }
 
     void updateTimestamp() {
-        // TODO: Implement timestamp update
+        time_t now = time(0);
+        timestamp = ctime(&now);
     }
 
     void display() const {
-        // TODO: Implement message display
+        if(replyTo != nullptr) {
+            cout << "Replying to: " << replyTo->getSender() << ":" << replyTo->getContent() << endl;
+        }
+        cout << "[" << timestamp << "] " << sender << ": " << content << " (" << status << ")" << endl;
     }
 
-    void addEmoji(string emojiCode) {
+    void addEmoji(string emojiCode){
         // TODO: Implement emoji support
+        if(emojiCode.empty() || emojiCode.length() < 2){//to check if the emoji code is valid
+            return;
+        }
+        string replacement = "";
+        if(emojiCode == ":)") {
+            replacement = "😊";
+        } else if(emojiCode == ":(") {
+            replacement = "☹️";
+        } else if(emojiCode == ":D") {
+            replacement = "😄";
+        } else if(emojiCode == "<3") {
+            replacement = "❤️";
+        } else if(emojiCode == ":thumbsup:") {
+            replacement = "👍";
+        } else {
+            return; // Invalid emoji code
+        }
+        int index = content.find(emojiCode);
+        while(index != string::npos) {
+            content.replace(index, emojiCode.length(), replacement);
+            index = content.find(emojiCode, index + replacement.length());
+        }
+        return;
     }
 };
 
