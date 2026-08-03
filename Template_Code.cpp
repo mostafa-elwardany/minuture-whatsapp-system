@@ -178,25 +178,31 @@ public:
     }
 
     bool deleteMessage(int index, const string& username) {
-        // TODO: Implement message deletion
-           if(index>=0 && index<messages.size())
-        {
-            if (messages[index].getSender() == username)
-            {
-                messages.erase(messages.begin()+index);
-                return true;
+    // Edge Case: Validate bounds (0 <= index < messages.size())
+    if (index >= 0 && index < (int)messages.size()) {
+
+        // Edge Case: Check if the user is the sender of the message
+        if (messages[index].getSender() == username) {
+
+            // Get the memory address of the message about to be deleted
+            Message* msgToDelete = &messages[index];
+
+            // Edge Case: Clear or null out replyTo references when the target message is deleted
+            for (int i = 0; i < (int)messages.size(); i++) {
+                if (messages[i].getReplyTo() == msgToDelete) {
+                    messages[i].setReplyTo(nullptr);
+                }
             }
-            else
-            {
-                cout<<"Username is incorrect or not a sender";
-            }
+
+            // Erase the message safely after nulling out references
+            messages.erase(messages.begin() + index);
+
+            return true;
         }
-        else
-        {
-            cout<<"can't delete index out of range";
-        }
-        return false;
     }
+
+    return false;
+}
 
     virtual void displayChat() const {
         // TODO: Implement chat display
