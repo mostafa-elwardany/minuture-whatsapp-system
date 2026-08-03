@@ -512,16 +512,94 @@ public:
 }
 
     void startPrivateChat() {
-        // TODO: Implement private chat creation
+    if (!isLoggedIn()) {
+        cout << "Please login first!\n";
+        return;
     }
+
+    string otherUser;
+
+    cout << "Enter username to chat with: ";
+    cin >> otherUser;
+
+    int index = findUserIndex(otherUser);
+
+    if (index == -1) {
+        cout << "User not found!\n";
+        return;
+    }
+
+    if (otherUser == getCurrentUsername()) {
+        cout << "You cannot chat with yourself!\n";
+        return;
+    }
+
+    Chat* newChat = new PrivateChat(getCurrentUsername(), otherUser);
+    chats.push_back(newChat);
+
+    cout << "Private chat created successfully!\n";
+}
 
     void createGroup() {
-        // TODO: Implement group creation
+    if (!isLoggedIn()) {
+        cout << "Please login first!\n";
+        return;
     }
 
-    void viewChats() const {
-        // TODO: Implement chat viewing
+    string groupName;
+    int numberOfUsers;
+
+    cout << "Enter group name: ";
+    cin >> groupName;
+
+    cout << "How many participants (excluding you)? ";
+    cin >> numberOfUsers;
+
+    vector<string> members;
+    members.push_back(getCurrentUsername());
+
+    for (int i = 0; i < numberOfUsers; i++) {
+        string username;
+        cout << "Enter username " << i + 1 << ": ";
+        cin >> username;
+
+        if (findUserIndex(username) == -1) {
+            cout << "User " << username << " not found.\n";
+            continue;
+        }
+
+        if (username == getCurrentUsername()) {
+            cout << "You are already in the group.\n";
+            continue;
+        }
+
+        members.push_back(username);
     }
+
+    Chat* newGroup = new GroupChat(members, groupName, getCurrentUsername());
+    chats.push_back(newGroup);
+
+    cout << "Group created successfully!\n";
+}
+
+    void viewChats() const {
+    if (!isLoggedIn()) {
+        cout << "Please login first!\n";
+        return;
+    }
+
+    if (chats.empty()) {
+        cout << "No chats available.\n";
+        return;
+    }
+
+    cout << "\n===== Your Chats =====\n";
+
+    for (int i = 0; i < chats.size(); i++) {
+        cout << "\nChat " << i + 1 << ":\n";
+        chats[i]->displayChat();
+    }
+}
 
     void logout() {
     if (isLoggedIn()) {
