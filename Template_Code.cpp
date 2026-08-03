@@ -457,6 +457,13 @@ private:
 public:
     WhatsApp() : currentUserIndex(-1) {}
 
+    ~WhatsApp() {
+    for (Chat* chat : chats) {
+        delete chat;
+    }
+}
+
+
    void signUp() {
     string username, password, phone;
 
@@ -576,6 +583,12 @@ public:
         members.push_back(username);
     }
 
+    if (members.size() < 3)
+{
+    cout << "Group must contain at least 2 other participants.\n";
+    return;
+}
+
     Chat* newGroup = new GroupChat(members, groupName, getCurrentUsername());
     chats.push_back(newGroup);
 
@@ -614,21 +627,50 @@ public:
             if (!isLoggedIn()) {
                 cout << "\n1. Login\n2. Sign Up\n3. Exit\nChoice: ";
                 int choice;
-                cin >> choice;
 
-                if (choice == 1) login();
-                else if (choice == 2) signUp();
-                else if (choice == 3) break;
+cin >> choice;
+
+if (cin.fail())
+{
+    cin.clear();
+    cin.ignore(1000, '\n');
+    cout << "Invalid Input\n";
+    continue;
+}
+
+         if (choice == 1)
+    login();
+else if (choice == 2)
+    signUp();
+else if (choice == 3)
+    break;
+else
+    cout << "Invalid Choice\n";    
             }
             else {
                 cout << "\n1. Start Private Chat\n2. Create Group\n3. View Chats\n4. Logout\nChoice: ";
                 int choice;
-                cin >> choice;
 
-                if (choice == 1) startPrivateChat();
-                else if (choice == 2) createGroup();
-                else if (choice == 3) viewChats();
-                else if (choice == 4) logout();
+cin >> choice;
+
+if (cin.fail())
+{
+    cin.clear();
+    cin.ignore(1000, '\n');
+    cout << "Invalid Input\n";
+    continue;
+}
+
+                if(choice == 1)
+    startPrivateChat();
+else if(choice == 2)
+    createGroup();
+else if(choice == 3)
+    viewChats();
+else if(choice == 4)
+    logout();
+else
+    cout << "Invalid Choice\n";
             }
         }
     }
