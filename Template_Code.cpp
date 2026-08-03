@@ -332,30 +332,81 @@ private:
     int currentUserIndex;
 
     int findUserIndex(string username) const {
-        // TODO: Implement user search
-        return -1;
+    for (int i = 0; i < users.size(); i++) {
+        if (users[i].getUsername() == username) {
+            return i;
+        }
     }
+    return -1;
+}
 
     bool isLoggedIn() const {
-        // TODO: Implement login check
-        return false;
-    }
+    return currentUserIndex != -1;
+}
 
     string getCurrentUsername() const {
-        // TODO: Implement get current user
-        return "";
+    if (isLoggedIn()) {
+        return users[currentUserIndex].getUsername();
     }
+    return "";
+}
 
 public:
     WhatsApp() : currentUserIndex(-1) {}
 
-    void signUp() {
-        // TODO: Implement user registration
+   void signUp() {
+    string username, password, phone;
+
+    cout << "Enter username: ";
+    cin >> username;
+
+    if (findUserIndex(username) != -1) {
+        cout << "Username already exists!\n";
+        return;
     }
 
-    void login() {
-        // TODO: Implement user login
+    cout << "Enter password: ";
+    cin >> password;
+
+    if (password.length() < 6) {
+        cout << "Password must be at least 6 characters!\n";
+        return;
     }
+
+    cout << "Enter phone number: ";
+    cin >> phone;
+
+    users.push_back(User(username, password, phone));
+
+    cout << "Account created successfully!\n";
+}
+
+    void login() {
+    string username, password;
+
+    cout << "Enter username: ";
+    cin >> username;
+
+    cout << "Enter password: ";
+    cin >> password;
+
+    int index = findUserIndex(username);
+
+    if (index == -1) {
+        cout << "User not found!\n";
+        return;
+    }
+
+    if (!users[index].checkPassword(password)) {
+        cout << "Incorrect password!\n";
+        return;
+    }
+
+    currentUserIndex = index;
+    users[currentUserIndex].updateLastSeen();
+
+    cout << "Login successful!\n";
+}
 
     void startPrivateChat() {
         // TODO: Implement private chat creation
@@ -370,8 +421,12 @@ public:
     }
 
     void logout() {
-        // TODO: Implement logout
+    if (isLoggedIn()) {
+        users[currentUserIndex].updateLastSeen();
+        currentUserIndex = -1;
+        cout << "Logged out successfully!\n";
     }
+}
 
     void run() {
         while (true) {
