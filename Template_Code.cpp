@@ -2,6 +2,8 @@
 #include <vector>
 #include <string>
 #include <ctime>
+#include <fstream>
+
 using namespace std;
 
 // ========================
@@ -160,32 +162,104 @@ protected:
 public:
     Chat() {
         // TODO: Implement default constructor
+        chatName = "";
+        messages.reserve(100);  // Prevents reallocatiion for the first 100 messages
     }
 
     Chat(vector<string> users, string name) {
         // TODO: Implement parameterized constructor
+        participants = users;
+        chatName = name;
     }
 
     void addMessage(const Message& msg) {
         // TODO: Implement message addition
+        messages.push_back(msg);
     }
 
     bool deleteMessage(int index, const string& username) {
         // TODO: Implement message deletion
+           if(index>=0 && index<messages.size())
+        {
+            if (messages[index].getSender() == username)
+            {
+                messages.erase(messages.begin()+index);
+                return true;
+            }
+            else
+            {
+                cout<<"Username is incorrect or not a sender";
+            }
+        }
+        else
+        {
+            cout<<"can't delete index out of range";
+        }
         return false;
     }
 
     virtual void displayChat() const {
         // TODO: Implement chat display
+         if (messages.empty())
+            cout << "(No messages yet)" << endl;
+        else
+        {
+            cout<<"Messages:"<<endl;
+            for(int i=0; i<messages.size(); i++)
+            {
+                messages[i].display();
+            }
+            cout << endl;
+
+
+        }
     }
 
     vector<Message> searchMessages(string keyword) const {
         // TODO: Implement message search
-        return {};
+        vector <Message> result;
+        for (int i = 0; i < messages.size(); i++)
+        {
+            if (messages[i].getContent().find(keyword) != string::npos)
+            {
+                result.push_back(messages[i]);
+            }
+        }
+        return result;
     }
 
     void exportToFile(const string& filename) const {
         // TODO: Implement export to file
+        ofstream file(filename);
+
+        if (!file.is_open()) {
+            cout << "[!] Could not open file: " << filename << endl;
+            return;
+        }
+
+        file << "Index,Sender,Message,Timestamp,Status,ReplyTo\n";
+
+        for (int i = 0; i < (int)messages.size(); i++) {
+
+            string content = messages[i].getContent();
+            string timestamp = messages[i].getTimestamp();
+
+            file << i << ",";
+            file << "\"" << messages[i].getSender()  << "\",";
+            file << "\"" << content                   << "\",";
+            file << "\"" << timestamp                 << "\",";
+            file << "\"" << messages[i].getStatus()   << "\",";
+
+            if (messages[i].getReplyTo() != nullptr)
+                file << "\"" << messages[i].getReplyTo()->getSender() << "\"";
+            else
+                file << "\"\"";
+
+            file << "\n";
+        }
+
+        file.close();
+        cout << "[✓] Chat exported to " << filename << endl;
     }
 };
 
@@ -198,16 +272,45 @@ private:
     string user2;
 
 public:
-    PrivateChat(string u1, string u2) {
-        // TODO: Implement constructor
+    PrivateChat(string u1, string u2)
+    {
+        user1 = u1;
+        user2 = u2;
+
+        participants.push_back(user1);
+        participants.push_back(user2);
+
+        chatName = "Chat between " + user1 + " and " + user2;
     }
 
-    void displayChat() const override {
-        // TODO: Implement private chat display
+    void displayChat() const override
+    {
+        cout << "\n=========================================\n";
+        cout << chatName << endl;
+        cout << "Participants: " << user1 << " , " << user2 << endl;
+        cout << "=========================================\n";
+
+        if (messages.empty())
+        {
+            cout << "No messages yet.\n";
+        }
+        else
+        {
+            for (const auto& msg : messages)
+            {
+                msg.display();
+            }
+        }
+
+        cout << "=========================================\n";
     }
 
-    void showTypingIndicator(const string& username) const {
-        // TODO: Implement typing indicator
+    void showTypingIndicator(const string& username) const
+    {
+        if (username == user1 || username == user2)
+        {
+            cout << username << " is typing..." << endl;
+        }
     }
 };
 
