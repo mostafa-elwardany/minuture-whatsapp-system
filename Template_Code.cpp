@@ -701,26 +701,37 @@ public:
         }
     }
 
-    void replyMessage(Chat* chat) {
+    void replyMessage(Chat* chat)
+    {
         int index;
-        cout << "Reply to message index: ";
-        cin >> index;
 
-        vector<Message>& msgs = chat->getMessages();
-        if (index < 0 || index >= (int)msgs.size()) {
-            cout << "Invalid message index.\n";
-            return;
+        cout << "Reply to message index: ";  
+
+        cin >> index;  
+
+        if(index < 0 || index >= chat->searchMessages("").size())  
+        {  
+            cout << "Invalid index.\n";  
+            return;  
         }
+        else{
+        chat->searchMessages("")[index].display();
+        Message* replyTo = &chat->searchMessages("")[index];
+        string text;  
 
-        string text;
-        cout << "Enter reply: ";
-        cin.ignore();
-        getline(cin, text);
+        cout << "Enter reply: ";  
 
-        Message msg(getCurrentUsername(), text);
-        msg.setReplyTo(&msgs[index]);
-        chat->addMessage(msg);
+        cin.ignore();  
+        getline(cin,text);  
+
+        Message msg(getCurrentUsername(), text);  
+
+        msg.setReplyTo(replyTo);  
+
+        chat->addMessage(msg);  
+
         cout << "Reply sent.\n";
+        }
     }
 
     void run() {
