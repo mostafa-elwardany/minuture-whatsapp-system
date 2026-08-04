@@ -5,7 +5,50 @@
 #include <fstream>
 #include <algorithm>
 
+// For hiding password input
+#ifdef _WIN32
+#include <conio.h>
+#else
+#include <termios.h>
+#include <unistd.h>
+#endif
+
 using namespace std;
+
+// Function to read password without showing it on screen
+string getHiddenPassword() {
+    string password;
+
+#ifdef _WIN32
+    // Windows
+    char ch;
+    while ((ch = _getch()) != '\r') {          // Enter key
+        if (ch == '\b') {                      // Backspace
+            if (!password.empty()) {
+                password.pop_back();
+                cout << "\b \b";
+            }
+        } else {
+            password += ch;
+            cout << '*';
+        }
+    }
+#else
+    // Linux / macOS
+    termios oldt, newt;
+    tcgetattr(STDIN_FILENO, &oldt);
+    newt = oldt;
+    newt.c_lflag &= ~ECHO;
+    tcsetattr(STDIN_FILENO, TCSANOW, &newt);
+
+    getline(cin, password);
+
+    tcsetattr(STDIN_FILENO, TCSANOW, &oldt);
+#endif
+
+    cout << endl;
+    return password;
+}
 
 // ========================
 //       USER CLASS
@@ -408,7 +451,7 @@ public:
         }
 
         cout << "Enter password: ";
-        cin >> password;
+        password = getHiddenPassword();
 
         if (password.length() < 6) {
             cout << "Password must be at least 6 characters!\n";
@@ -429,7 +472,7 @@ public:
         cin >> username;
 
         cout << "Enter password: ";
-        cin >> password;
+        password = getHiddenPassword();
 
         int index = findUserIndex(username);
 
@@ -732,6 +775,7 @@ public:
 
         cout << "Reply sent.\n";
         }
+
     }
 
     void run() {
