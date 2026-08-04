@@ -180,6 +180,9 @@ public:
         return true;
     }
 
+    return false;
+}
+
     virtual void displayChat() const {
         if (messages.empty()) {
             cout << "(No messages yet)" << endl;
@@ -374,6 +377,8 @@ private:
         }
         return -1;
     }
+    return -1;
+}
 
     bool isLoggedIn() const {
         return currentUserIndex != -1;
@@ -385,6 +390,8 @@ private:
         }
         return "";
     }
+    return "";
+}
 
 public:
     WhatsApp() : currentUserIndex(-1) {}
@@ -421,6 +428,35 @@ public:
         users.push_back(User(username, password, phone));
         cout << "Account created successfully!\n";
     }
+}
+
+
+   void signUp() {
+    string username, password, phone;
+
+    cout << "Enter username: ";
+    cin >> username;
+
+    if (findUserIndex(username) != -1) {
+        cout << "Username already exists!\n";
+        return;
+    }
+
+    cout << "Enter password: ";
+    cin >> password;
+
+    if (password.length() < 6) {
+        cout << "Password must be at least 6 characters!\n";
+        return;
+    }
+
+    cout << "Enter phone number: ";
+    cin >> phone;
+
+    users.push_back(User(username, password, phone));
+
+    cout << "Account created successfully!\n";
+}
 
     void login() {
         string username, password;
@@ -449,6 +485,17 @@ public:
         cout << "Login successful!\n";
     }
 
+    if (!users[index].checkPassword(password)) {
+        cout << "Incorrect password!\n";
+        return;
+    }
+
+    currentUserIndex = index;
+    users[currentUserIndex].updateLastSeen();
+
+    cout << "Login successful!\n";
+}
+
     void startPrivateChat() {
         if (!isLoggedIn()) {
             cout << "Please login first!\n";
@@ -473,6 +520,12 @@ public:
         chats.push_back(newChat);
         cout << "Private chat created successfully!\n";
     }
+
+    Chat* newChat = new PrivateChat(getCurrentUsername(), otherUser);
+    chats.push_back(newChat);
+
+    cout << "Private chat created successfully!\n";
+}
 
     void createGroup() {
         if (!isLoggedIn()) {
@@ -652,6 +705,7 @@ public:
             }
         }
     }
+}
 
     void logout() {
         if (isLoggedIn()) {
@@ -722,13 +776,13 @@ public:
         chat->addMessage(msg);
         cout << "Reply sent.\n";
     }
+}
 
     void run() {
         while (true) {
             if (!isLoggedIn()) {
                 cout << "\n1. Login\n2. Sign Up\n3. Exit\nChoice: ";
                 int choice;
-                cin >> choice;
 
                 if (cin.fail()) {
                     cin.clear();
@@ -745,7 +799,6 @@ public:
             else {
                 cout << "\n1. Start Private Chat\n2. Create Group\n3. View Chats\n4. Logout\nChoice: ";
                 int choice;
-                cin >> choice;
 
                 if (cin.fail()) {
                     cin.clear();
